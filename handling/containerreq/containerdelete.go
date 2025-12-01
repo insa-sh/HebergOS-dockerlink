@@ -9,7 +9,7 @@ import (
 	"github.com/f7ed0/HebergOS-dockerlink/logger"
 	"github.com/f7ed0/HebergOS-dockerlink/tool"
 
-	"github.com/docker/docker/api/types"
+	"github.com/docker/docker/api/types/container"
 )
 
 func ContainerDelete(resp http.ResponseWriter,req *http.Request) {
@@ -106,7 +106,7 @@ func ContainerDelete(resp http.ResponseWriter,req *http.Request) {
 		return
 	}
 
-	err = dk.Client.ContainerRemove(dk.Context,id[0],types.ContainerRemoveOptions{
+	err = dk.Client.ContainerRemove(dk.Context,id[0],container.RemoveOptions{
 		RemoveVolumes: delete_volume,
 		RemoveLinks: false,
 		Force: true,

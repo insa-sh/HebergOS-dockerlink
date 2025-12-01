@@ -11,7 +11,7 @@ import (
 	"github.com/f7ed0/HebergOS-dockerlink/docker"
 	"github.com/f7ed0/HebergOS-dockerlink/logger"
 
-	"github.com/docker/docker/api/types"
+	"github.com/docker/docker/api/types/container"
 )
 
 func GitBranches(resp http.ResponseWriter, req *http.Request) {
@@ -34,7 +34,7 @@ func gitBranchesGet(resp http.ResponseWriter,req *http.Request) {
 	path,ok := qmap["path"]
 
 	// Preparing the execution of the command
-	exarg := types.ExecConfig{
+	exarg := container.ExecOptions{
 		User : "root",
 		AttachStderr: true,
 		AttachStdout: true,
@@ -60,7 +60,7 @@ func gitBranchesGet(resp http.ResponseWriter,req *http.Request) {
 	}
 
 	// Execute and attach stdout and stderr to a reader
-	response,err := dk.Client.ContainerExecAttach(dk.Context,idresp.ID,types.ExecStartCheck{
+	response,err := dk.Client.ContainerExecAttach(dk.Context,idresp.ID,container.ExecStartOptions{
 
 	})
 	if err != nil {

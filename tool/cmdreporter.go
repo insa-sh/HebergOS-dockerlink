@@ -10,13 +10,13 @@ import (
 	"github.com/f7ed0/HebergOS-dockerlink/docker"
 	"github.com/f7ed0/HebergOS-dockerlink/logger"
 
-	"github.com/docker/docker/api/types"
+	"github.com/docker/docker/api/types/container"
 )
 
 func CmdReporter(resp http.ResponseWriter,req *http.Request,container_id string,command []string,haspath bool,path string,user string) {
 
 
-	exarg := types.ExecConfig{
+	exarg := container.ExecOptions{
 		User : user,
 		AttachStderr: true,
 		AttachStdout: true,
@@ -40,7 +40,7 @@ func CmdReporter(resp http.ResponseWriter,req *http.Request,container_id string,
 	}
 
 	// Execute and attach stdout and stderr to a reader
-	response,err := dk.Client.ContainerExecAttach(dk.Context,idresp.ID,types.ExecStartCheck{
+	response,err := dk.Client.ContainerExecAttach(dk.Context,idresp.ID,container.ExecStartOptions{
 
 	})
 	if err != nil {

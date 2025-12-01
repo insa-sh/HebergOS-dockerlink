@@ -1,4 +1,4 @@
-FROM ubuntu:latest
+FROM ubuntu:22.04
 
 RUN useradd -rm -d /var/www -s /bin/bash -g root -G sudo -u 1000 admin
 

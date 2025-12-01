@@ -176,7 +176,7 @@ func ContainerPut(resp http.ResponseWriter, req *http.Request) {
 		resp.Write([]byte(err.Error() + " @ nginx -t"))
 		return
 	}
-	cmd = exec.Command("systemctl", "reload", "nginx")
+	cmd = exec.Command("service", "nginx", "reload")
 	if err := cmd.Run(); err != nil {
 		res, err2 := cmd.Output()
 		if err2 != nil {
@@ -188,18 +188,18 @@ func ContainerPut(resp http.ResponseWriter, req *http.Request) {
 		resp.Write([]byte(err.Error() + " @ systemctl reload nginx"))
 		return
 	}
-	cmd = exec.Command("certbot", "--nginx", "-d", "ssh."+name+".insash.org", "-n")
-	if err := cmd.Run(); err != nil {
-		res, err2 := cmd.Output()
-		if err2 != nil {
-			logger.Default.Log("ERR", err.Error()+" @ certbot --nginx -d -n")
-		} else {
-			logger.Default.Log("ERR", err.Error()+" @ certbot --nginx -d -n\n"+string(res))
-		}
-		resp.WriteHeader(http.StatusPreconditionFailed)
-		resp.Write([]byte(err.Error() + " @ certbot --nginx -d"))
-		return
-	}
+	// cmd = exec.Command("certbot", "--nginx", "-d", "ssh."+name+".insash.org", "-n")
+	// if err := cmd.Run(); err != nil {
+	// 	res, err2 := cmd.Output()
+	// 	if err2 != nil {
+	// 		logger.Default.Log("ERR", err.Error()+" @ certbot --nginx -d -n")
+	// 	} else {
+	// 		logger.Default.Log("ERR", err.Error()+" @ certbot --nginx -d -n\n"+string(res))
+	// 	}
+	// 	resp.WriteHeader(http.StatusPreconditionFailed)
+	// 	resp.Write([]byte(err.Error() + " @ certbot --nginx -d"))
+	// 	return
+	// }
 
 	dk, err := docker.NewDockerHandler()
 	if err != nil {
@@ -230,7 +230,6 @@ func ContainerPut(resp http.ResponseWriter, req *http.Request) {
 				CPUQuota:  int64(cpu * 10000),
 				CPUPeriod: 10000,
 			},
-			Links: []string{os.Getenv("mysql_docker_name"), os.Getenv("postgre_docker_name")},
 		},
 		&network.NetworkingConfig{},
 		&v1.Platform{
