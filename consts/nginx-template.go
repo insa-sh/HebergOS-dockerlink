@@ -2,7 +2,7 @@ package consts
 
 const NGINX_TEMPLATE string = `
 server {
-	server_name %s.insash.org;
+	server_name %s.%s;
 	location / {
 		proxy_pass http://localhost:%v;
 	}
@@ -10,7 +10,7 @@ server {
     listen 80;
 }
 server {
-	server_name ssh.%s.insash.org;
+	server_name ssh.%s.%s;
         location / {
                 proxy_pass http://localhost:%v;
         }

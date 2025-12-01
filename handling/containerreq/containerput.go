@@ -26,6 +26,11 @@ func ContainerPut(resp http.ResponseWriter, req *http.Request) {
 		panic("port_area_size not present or malformed")
 	}
 
+	BASE_URL := os.Getenv("base_url")
+	if BASE_URL == "" {
+		panic("base_url not present")
+	}
+
 	resp.Header().Set("Content-Type", "text/plain")
 
 	var p map[string]any
@@ -131,6 +136,14 @@ func ContainerPut(resp http.ResponseWriter, req *http.Request) {
 	// Creating the container
 	j := json.NewEncoder(resp)
 
+	// Check if nginx already exists
+	if _, err := os.Stat(os.Getenv("nginxconfdir") + "/sites-available/" + name + ".conf"); !os.IsNotExist(err) {
+		logger.Default.Log("ERR", "nginx config file already exists")
+		resp.WriteHeader(http.StatusPreconditionFailed)
+		resp.Write([]byte("nginx config file already exists"))
+		return
+	}
+
 	file, err := os.Create(os.Getenv("nginxconfdir") + "/sites-available/" + name + ".conf")
 	if err != nil {
 		logger.Default.Log("ERR", err.Error())
@@ -139,7 +152,7 @@ func ContainerPut(resp http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	_, err = fmt.Fprintf(file, consts.NGINX_TEMPLATE, name, ports_int+80, name, ports_int)
+	_, err = fmt.Fprintf(file, consts.NGINX_TEMPLATE, name, BASE_URL, ports_int+80, name, BASE_URL, ports_int)
 	if err != nil {
 		logger.Default.Log("ERR", err.Error())
 		resp.WriteHeader(http.StatusPreconditionFailed)
@@ -188,18 +201,18 @@ func ContainerPut(resp http.ResponseWriter, req *http.Request) {
 		resp.Write([]byte(err.Error() + " @ systemctl reload nginx"))
 		return
 	}
-	// cmd = exec.Command("certbot", "--nginx", "-d", "ssh."+name+".insash.org", "-n")
-	// if err := cmd.Run(); err != nil {
-	// 	res, err2 := cmd.Output()
-	// 	if err2 != nil {
-	// 		logger.Default.Log("ERR", err.Error()+" @ certbot --nginx -d -n")
-	// 	} else {
-	// 		logger.Default.Log("ERR", err.Error()+" @ certbot --nginx -d -n\n"+string(res))
-	// 	}
-	// 	resp.WriteHeader(http.StatusPreconditionFailed)
-	// 	resp.Write([]byte(err.Error() + " @ certbot --nginx -d"))
-	// 	return
-	// }
+	cmd = exec.Command("certbot", "--nginx", "-d", "ssh."+name+"."+BASE_URL, "-n")
+	if err := cmd.Run(); err != nil {
+		res, err2 := cmd.Output()
+		if err2 != nil {
+			logger.Default.Log("ERR", err.Error()+" @ certbot --nginx -d -n")
+		} else {
+			logger.Default.Log("ERR", err.Error()+" @ certbot --nginx -d -n\n"+string(res))
+		}
+		resp.WriteHeader(http.StatusPreconditionFailed)
+		resp.Write([]byte(err.Error() + " @ certbot --nginx -d"))
+		return
+	}
 
 	dk, err := docker.NewDockerHandler()
 	if err != nil {
